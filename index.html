@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Skyarium">
+<title>Skyarium – MSP</title>
+<meta name="description" content="Put your mind on airplane mode. Watch MSP's real traffic from Cargo Road or the Blue Concourse.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Skyarium">
+<meta property="og:title" content="Skyarium – MSP">
+<meta property="og:description" content="Put your mind on airplane mode. Watch MSP's real traffic from Cargo Road or the Blue Concourse.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; background: #0b1020; font: 13px/1.3 -apple-system, system-ui, sans-serif; }
+  body { touch-action: manipulation; -webkit-touch-callout: none; }   /* no double-tap zoom or long-press menus */
+  canvas { display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  .tag { position: absolute; left: 0; top: 0; will-change: transform; transform: translate(-50%, -100%); color: #fff; text-shadow: 0 1px 3px #000a; white-space: nowrap; font-weight: 600; }
+  /* The app's label capsule (SkyLabel): dark glass with a hairline, stronger for the picked plane. */
+  .tag.sel { background: rgba(18,26,43,0.78); text-shadow: none; padding: 4px 10px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(214,226,240,0.6), 0 2px 10px #0005; }
+  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .leaders line { stroke: rgba(255,255,255,0.4); stroke-width: 1; }
+  .tag small { display: block; font-weight: 400; opacity: .8; }
+  /* A ghost flight's label (the app's GhostTag, D297): always on dark glass with a dashed pale-blue edge, GHOST first in
+     the app's ghost blue. The plane itself is drawn solid in its old paint (the owner): the label and card tell it apart. */
+  .tag.ghost { background: rgba(18,26,48,0.6); text-shadow: none; padding: 4px 10px; border-radius: 12px; border: 1px dashed rgba(150,199,255,0.6); color: #d9edff; }
+  .tag.ghost.sel { box-shadow: 0 2px 10px #0005; border-color: rgba(150,199,255,0.95); }
+  .tag .gh { font-style: normal; font-size: 10px; letter-spacing: .8px; color: #96c7ff; margin-right: 3px; }
+  /* A summoned plane's label (the app's SummonTag, D392): dark violet glass, a dashed violet edge, SUMMONED first in the
+     app's soft violet (never the ghosts' pale blue or a real plane's white). Drawn in its normal paint. */
+  .tag.summon { background: rgba(31,23,51,0.6); text-shadow: none; padding: 4px 10px; border-radius: 12px; border: 1px dashed rgba(189,158,255,0.6); color: #fff; }
+  .tag.summon.sel { box-shadow: 0 2px 10px #0005; border-color: rgba(189,158,255,0.95); }
+  .tag .sm { font-style: normal; font-size: 10px; letter-spacing: .8px; color: #bd9eff; margin-right: 3px; }
+  #hud { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); color: #fff; text-shadow: 0 1px 3px #000a; display: grid; justify-items: start; gap: 6px; }
+  #status { opacity: .6; font-size: 12px; }
+  /* While the page settles after loading (settle.ts): a quiet line over the pills, faded in after a second, out when done. */
+  #settle { position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap; font-size: 12px; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+  #settle.show { opacity: .75; }
+  /* The time: a small pill (live, or the hour you've moved it to); tap it for the settings, where the slider is. */
+  #timePill { display: flex; align-items: center; gap: 7px; border: 0; border-radius: 16px; padding: 6px 12px 6px 9px; background: rgba(41,43,48,0.8); color: #fff; font: 600 13px -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+  #timePill i { width: 8px; height: 8px; border-radius: 4px; background: #ff3b30; }
+  #timePill.scrubbed i { background: rgba(255,255,255,0.35); }
+  /* Where you stand: a pill like the time's; tap it for the spots at MSP (spots.ts). */
+  #spotPill { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 16px; padding: 6px 12px 6px 9px; background: rgba(41,43,48,0.8); color: #fff; font: 600 13px -apple-system, system-ui, sans-serif; cursor: pointer; }
+  #spotPill svg { width: 13px; height: 13px; opacity: .85; }
+  #spotPill[aria-expanded="true"] { background: rgba(18,26,43,0.9); box-shadow: inset 0 0 0 1px rgba(214,226,240,0.55); }
+  #spots { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 92px); width: min(300px, calc(100vw - 24px)); background: rgba(18,26,43,0.92); color: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(214,226,240,0.25), 0 8px 30px #0006; padding: 6px; transform-origin: bottom left; transition: opacity .18s, transform .18s; z-index: 6; }
+  #spots[hidden] { display: block; opacity: 0; transform: scale(.96); pointer-events: none; }
+  #spots .head { padding: 8px 10px 4px; font: 600 12px -apple-system, system-ui, sans-serif; opacity: .55; }
+  #spots button { display: grid; grid-template-columns: 1fr 18px; align-items: center; gap: 2px 8px; width: 100%; border: 0; background: none; color: #fff; text-align: left; padding: 9px 10px; border-radius: 12px; cursor: pointer; font: 600 14px -apple-system, system-ui, sans-serif; }
+  #spots button:hover { background: rgba(255,255,255,0.08); }
+  #spots button small { grid-column: 1; font: 400 12px -apple-system, system-ui, sans-serif; opacity: .65; }
+  #spots button i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; color: #9fd0ff; }
+  #top { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(720px, calc(100vw - 20px)); }
+  .compass { display: block; width: 100%; height: 60px; touch-action: none; cursor: grab; }
+  #controls { display: none; position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); grid-template-columns: repeat(3, 44px); gap: 6px; }
+  .dev #controls { display: grid; }
+  #controls button { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(41,43,48,0.85); color: #fff; font: 600 20px -apple-system, system-ui, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #controls button:active { background: rgba(80,84,92,0.95); }
+  #controls .gap { visibility: hidden; }
+  /* Settings: one round button in the corner, and its panel (dark glass like the card). */
+  #gear { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(41,43,48,0.8); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  #gear[aria-expanded="true"] { background: rgba(18,26,43,0.9); box-shadow: inset 0 0 0 1px rgba(214,226,240,0.55); }
+  #gear svg { width: 22px; height: 22px; }
+  /* Summon (tailspot D392): a pill beside the gear, in the summoned planes' violet. */
+  #summonBtn { position: fixed; right: calc(max(12px, env(safe-area-inset-right)) + 52px); bottom: max(12px, env(safe-area-inset-bottom)); height: 44px; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 22px; padding: 0 16px 0 13px; background: rgba(41,43,48,0.8); box-shadow: inset 0 0 0 1px rgba(189,158,255,0.45); color: #fff; font: 600 14px -apple-system, system-ui, sans-serif; cursor: pointer; }
+  #summonBtn svg { width: 17px; height: 17px; color: #bd9eff; }
+  @media (max-width: 420px) { #summonBtn { padding: 0 12px 0 10px; gap: 5px; font-size: 13px; } #status { max-width: calc(100vw - 200px); } }
+  #summonBtn:active, #summonBtn:disabled { background: rgba(49,41,74,0.92); }
+  /* What a tap did ("4 summoned planes on the way"): a moment over the buttons, then gone. */
+  #toast { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px); background: rgba(31,23,51,0.9); box-shadow: 0 0 0 1px rgba(189,158,255,0.5); color: #fff; padding: 7px 14px; border-radius: 14px; font: 600 13px -apple-system, system-ui, sans-serif; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+  #toast.show { opacity: 1; transform: none; }
+  /* Looking away (the app's strip header): where you're looking, and Reset view to face the field again. */
+  #looking { display: none; align-items: center; justify-content: space-between; margin-top: 4px; padding: 4px 6px 4px 12px; background: rgba(41,43,48,0.92); border-radius: 12px; color: #ff9f0a; font: 700 12px -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  #looking.show { display: flex; }
+  #looking button { border: 0; border-radius: 12px; padding: 5px 10px; background: #ff9f0a; color: #000; font: 700 12px -apple-system, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  #looking svg { width: 13px; height: 13px; }
+  #settings { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 54px); width: min(290px, calc(100vw - 24px)); background: rgba(18,26,43,0.9); color: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(214,226,240,0.25), 0 8px 30px #0006; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 6px 14px; transform-origin: bottom right; transition: opacity .18s, transform .18s; }
+  #settings[hidden] { display: block; opacity: 0; transform: scale(.96); pointer-events: none; }
+  #settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font: 500 14px -apple-system, system-ui, sans-serif; }
+  #settings .row + .row { border-top: 1px solid rgba(255,255,255,0.08); }
+  #settings .row.time { display: grid; justify-content: stretch; gap: 8px; }
+  #settings .time .top { display: flex; align-items: center; justify-content: space-between; }
+  #settings .time input { width: 100%; accent-color: #9db3cc; }
+  #settings .time small { opacity: .6; font-size: 11px; }
+  #clockLabel { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .switch { position: relative; width: 44px; height: 26px; border: 0; border-radius: 13px; background: rgba(255,255,255,0.18); cursor: pointer; transition: background .2s; flex: none; }
+  .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: transform .2s; }
+  .switch[aria-checked="true"] { background: #4f8fd6; }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .seg { display: flex; background: rgba(255,255,255,0.1); border-radius: 9px; padding: 2px; }
+  .seg button { border: 0; background: none; color: #fff; font: 500 13px -apple-system, system-ui, sans-serif; padding: 5px 11px; border-radius: 7px; cursor: pointer; opacity: .75; }
+  .seg button[aria-pressed="true"] { background: rgba(255,255,255,0.2); opacity: 1; }
+  #live { font: 600 12px -apple-system, system-ui, sans-serif; border: 0; border-radius: 11px; padding: 4px 10px; background: rgba(255,255,255,0.15); color: #fff; cursor: pointer; }
+  #live.on { background: #ff3b30; }
+  /* Plane coming: the app's alert banner under the strip; tap to follow. */
+  #alert { display: block; margin: 6px auto 0; max-width: 100%; border: 0; border-radius: 14px; padding: 7px 14px; background: rgba(18,26,43,0.88); box-shadow: 0 0 0 1px rgba(255,159,10,0.6); color: #fff; font: 600 13px -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #alert[hidden] { display: none; }
+  /* The zoom readout (main.ts zoom): a moment after each zoom, then gone. */
+  #zoom { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 14px); transform: translateX(-50%); background: rgba(18,26,43,0.85); color: #fff; padding: 5px 12px; border-radius: 12px; font: 600 13px -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #zoom.show { opacity: 1; }
+  body.sheet #zoom { bottom: 150px; }
+  /* First visit: how to look round, until you do. */
+  #hint { position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px); transform: translateX(-50%); background: rgba(18,26,43,0.8); color: #fff; padding: 8px 16px; border-radius: 16px; font: 500 13px -apple-system, system-ui, sans-serif; white-space: nowrap; pointer-events: none; transition: opacity .8s; }
+  #hint.gone { opacity: 0; }
+  @media (max-width: 600px) { #hint { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); } }   /* over the spot and time pills */
+  #follow { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 68px); left: 50%; transform: translateX(-50%); border: 0; border-radius: 16px; padding: 7px 14px; background: rgba(18,26,43,0.8); box-shadow: 0 0 0 1px rgba(214,226,240,0.5); color: #fff; font: 600 13px -apple-system, system-ui, sans-serif; white-space: pre; }
+  #top { position: fixed; }
+  .pick { position: absolute; top: calc(100% + 4px); width: 180px; background: rgba(41,43,48,0.95); border-radius: 12px; padding: 4px; box-shadow: 0 4px 16px #0006; z-index: 5; }
+  .pick button { display: block; width: 100%; text-align: left; border: 0; background: none; color: #fff; padding: 7px 10px; border-radius: 8px; font: 13px -apple-system, system-ui, sans-serif; }
+  .pick button:hover, .pick button:active { background: rgba(255,255,255,0.12); }
+  .pick small { display: block; opacity: .7; font-size: 11px; }
+  /* The left column: the picked plane's card on top, the field log under it (shrinking to what's left). */
+  #left { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); width: min(320px, calc(100vw - 24px)); max-height: calc(100vh - 110px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  #left > * { pointer-events: auto; }
+  .card[hidden] { display: none !important; }
+  /* On the field: dark glass like the card; rows tap to follow. */
+  /* (No backdrop blur here or on the card: re-blurring the moving 3D under it every frame cost ~11 fps; a little more solid instead.) */
+  .field { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; background: rgba(18,26,43,0.88); color: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgba(214,226,240,0.18), 0 8px 30px #0005; overflow: hidden; }
+  .field .head { display: flex; align-items: baseline; gap: 8px; border: 0; background: none; color: #fff; padding: 10px 14px 6px; font: 13px -apple-system, system-ui, sans-serif; text-align: left; cursor: default; }
+  .field .head b { font-size: 14px; }
+  .field .head span { opacity: .55; font-size: 12px; }
+  .field .head i { display: none; margin-left: auto; font-style: normal; opacity: .7; }
+  .field > div { overflow-y: auto; padding: 0 6px 6px; }
+  .field .row { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; color: #dbe6f2; text-align: left; padding: 6px 8px; border-radius: 9px; font: 13px/1.3 -apple-system, system-ui, sans-serif; cursor: pointer; }
+  .field .row:hover { background: rgba(255,255,255,0.08); }
+  .field .row b { color: #fff; font-weight: 600; }
+  .field .row .what { flex: 1; min-width: 0; }
+  .field .row .when { flex: none; opacity: .55; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .field .row.special { color: #ffe2a8; }
+  .field .row.special b { color: #ffc65a; }
+  .field .row.special .when { opacity: 1; color: #ffc65a; }
+  .field .row.gone { opacity: .4; cursor: default; }
+  .field .row.gone:hover { background: none; }
+  .field .quiet { padding: 4px 8px 8px; font-size: 12px; opacity: .6; }
+  .field .sub { padding: 6px 8px 2px; font: 600 10px -apple-system, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .5; }
+  .field .row.soon { color: #cfeaff; }
+  /* A ghost flight's line: GHOST first, on the dashed pale-blue edge of its label, never its name alone. */
+  .field .row .gh { font-style: normal; font-size: 9px; font-weight: 600; letter-spacing: .8px; color: #96c7ff; border: 1px dashed rgba(150,199,255,0.6); border-radius: 6px; padding: 0 4px; margin-right: 5px; position: relative; top: -1px; }
+  .field .row.ghost b { color: #d9edff; }
+  /* A summoned plane's line: SUMMONED first, on its label's dashed violet edge. */
+  .field .row .sm { font-style: normal; font-size: 9px; font-weight: 600; letter-spacing: .8px; color: #bd9eff; border: 1px dashed rgba(189,158,255,0.6); border-radius: 6px; padding: 0 4px; margin-right: 5px; position: relative; top: -1px; }
+  .field .row.summon { color: #e6dcff; }
+  .field .row.summon b { color: #f1ebff; }
+  /* Phones: one line until tapped open; under a picked plane's card, hidden. */
+  .card .grab { display: none; }
+  @media (max-width: 600px) {
+    #left { max-height: calc(100vh - 260px); }
+    .field .head { cursor: pointer; padding-bottom: 8px; }
+    .field .head i { display: block; }
+    .field:not(.open) > div { max-height: 34px; overflow: hidden; padding-bottom: 4px; }
+    .field:not(.open) .sub { display: none; }
+    .field.open .head i { transform: rotate(180deg); }
+    .field.compact { display: none; }
+  }
+  /* The picked plane's card: dark glass like the labels, its drawing on a pale sky. */
+  .card { position: relative; flex: none; width: 100%; background: rgba(18,26,43,0.92); color: #fff; border-radius: 18px; box-shadow: 0 0 0 1px rgba(214,226,240,0.25), 0 8px 30px #0006; overflow: hidden; }
+  .card .art { background: linear-gradient(#e9eef4, #cfdae6); padding: 14px 12px 8px; }
+  .card .art img { display: block; width: 100%; height: auto; }
+  .card .body { padding: 12px 16px 14px; display: grid; gap: 5px; }
+  .card .who { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card .who b { font-size: 19px; letter-spacing: .2px; }
+  .card .who span { opacity: .75; }
+  .card .livery { color: #c9d8ea; font-style: italic; font-size: 12px; }
+  .card .route { font-size: 15px; min-height: 1em; }
+  .card .route small { opacity: .6; font-size: 11px; }
+  .card .doing { font-size: 13px; color: #dbe6f2; }
+  .card .doing small { opacity: .65; font-size: 11px; }
+  .card .route.doubtful { opacity: .6; }
+  .card .doubt { font-size: 11px; opacity: .8; font-style: italic; }
+  .card .route i { font-style: normal; opacity: .6; padding: 0 4px; }
+  .card .what, .card .now { font-size: 12px; opacity: .78; font-variant-numeric: tabular-nums; }
+  .card .now { opacity: .95; }
+  .card .groundmap { display: block; width: 100%; height: 170px; margin-top: 6px; border-radius: 10px; }
+  /* A ghost flight's card (the app's GhostCard): night-blue, a dashed pale-blue edge, GHOST FLIGHT and the year. */
+  .card.ghost { background: linear-gradient(#2a2c40, #1d1f2e); box-shadow: 0 8px 30px #0006; outline: 1px dashed rgba(150,199,255,0.45); outline-offset: -1px; }
+  .card .ghosthead { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: #96c7ff; }
+  .card .ghostline { font-size: 12px; opacity: .78; margin-top: 4px; }
+  .card .ghostlink { font-size: 12px; font-weight: 600; color: #96c7ff; text-decoration: none; }
+  /* A summoned plane's card (the app's SummonCard): deep violet, a dashed violet edge, SUMMONED over whose paint it is. */
+  .card.summon { background: linear-gradient(#30294a, #211d33); box-shadow: 0 8px 30px #0006; outline: 1px dashed rgba(189,158,255,0.45); outline-offset: -1px; }
+  .card .summonhead { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: #bd9eff; }
+  .card .summonscheme { font-size: 14px; font-weight: 600; color: #bd9eff; }
+  .card .summonplan { font-size: 14px; font-weight: 600; color: #bd9eff; font-variant-numeric: tabular-nums; }
+  .card .summonline { font-size: 12px; opacity: .7; margin-top: 4px; }
+  .card .x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 14px; background: rgba(18,26,43,0.55); color: #fff; font-size: 13px; }
+  /* The cover while it all starts (the stage, the sky, the feed, each plane's model): no stutter on show. */
+  #loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #1a2336, #0b1020 70%); color: #fff; transition: opacity .7s ease; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .box { display: grid; gap: 8px; justify-items: center; padding: 0 16px; text-align: center; }
+  #loading img { width: clamp(88px, 8vmin, 140px); height: clamp(88px, 8vmin, 140px); border-radius: 22%; box-shadow: 0 0 0 1px rgba(214,226,240,0.15), 0 10px 40px #0008; margin-bottom: 10px; }
+  #loading .t { font: 700 clamp(28px, 2.6vmin, 42px) -apple-system, system-ui, sans-serif; letter-spacing: .3px; }
+  #loading .s { font: 500 clamp(13px, 1.2vmin, 19px) -apple-system, system-ui, sans-serif; opacity: .65; }
+  #loadStep { margin-top: 18px; font: 500 13px -apple-system, system-ui, sans-serif; opacity: .85; min-height: 1.3em; }
+  #loading .bar { width: 220px; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  #loadBar { display: block; height: 100%; width: 0; background: #c9d8ea; transition: width .4s ease; }
+  /* Phones: the card's bottom sheet, after the card's own rules so these win. */
+  @media (max-width: 600px) {
+    /* The picked plane's card as a bottom sheet (card.ts): a bar, its drawing small beside who and what (peek), or the
+       whole card up to about half the screen (half). The time pill, gear and hint make way. */
+    .card { position: fixed; left: 0; right: 0; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom); touch-action: pan-y; transition: max-height .25s ease; max-height: 132px; overflow: hidden; }
+    .card .grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.35); margin: 7px auto 0; }
+    .card:not(.half) { display: grid; grid-template-columns: 112px 1fr; align-items: start; }
+    .card:not(.half) .grab { grid-column: 1 / -1; }
+    .card:not(.half) .art { padding: 8px 6px 6px; margin: 6px 0 10px 10px; border-radius: 10px; align-self: center; }
+    .card:not(.half) .body { padding: 6px 40px 10px 10px; gap: 2px; }
+    .card:not(.half) .who b { font-size: 16px; }
+    .card:not(.half) .route { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card:not(.half) :is(.livery, .what, .doubt, .groundmap, .ghostline, .ghostlink, .summonline, .summonscheme) { display: none !important; }
+    .card:not(.half) .doing { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card:not(.half) .now { font-size: 11px; }
+    .card.half { max-height: 58vh; overflow-y: auto; }
+    .card .x { top: 14px; }
+    body.sheet #hud, body.sheet #gear, body.sheet #hint, body.sheet #summonBtn { display: none; }
+  }
+  #settings .keys { display: block; } @media (hover: none) { #settings .keys { display: none; } }   /* a phone has no keys */
+  #settings .keys summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+  #settings .keys summary::-webkit-details-marker { display: none; }
+  #settings .keys summary::after { content: '▸'; opacity: .6; } #settings .keys[open] summary::after { content: '▾'; }
+  #settings .touch-only { display: none; } @media (hover: none) { #settings .touch-only { display: flex; } }
+  #settings .keys dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 8px 0 0; font-size: 12px; }
+  #settings .keys dt { opacity: .75; white-space: nowrap; } #settings .keys dd { margin: 0; }
+  #settings kbd { display: inline-block; min-width: 16px; padding: 0 4px; margin-right: 2px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; font: 11px/16px inherit; text-align: center; }
+  /* The boss key's spreadsheet (src/boss.ts): dull, grey, generic. */
+  #boss { position: fixed; inset: 0; z-index: 10000; background: #fff; color: #000; font: 12px/1.2 Arial, Helvetica, sans-serif; display: flex; flex-direction: column; cursor: default; user-select: none; }
+  #boss[hidden] { display: none; }
+  #boss .bar { display: flex; gap: 18px; align-items: center; padding: 5px 10px; background: #e9e9e9; border-bottom: 1px solid #c8c8c8; }
+  #boss .doc { font-weight: bold; color: #333; } #boss .menu { color: #222; }
+  #boss .tools { display: flex; gap: 4px; padding: 4px 8px; background: #f3f3f3; border-bottom: 1px solid #d0d0d0; }
+  #boss .tools > * { min-width: 22px; padding: 2px 6px; border: 1px solid #c9c9c9; background: #fafafa; text-align: center; color: #333; }
+  #boss .fx { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-bottom: 1px solid #d0d0d0; }
+  #boss .ref { width: 60px; padding: 2px 4px; border: 1px solid #c9c9c9; } #boss .f { color: #777; font-style: italic; }
+  #boss .val { flex: 1; padding: 2px 4px; border: 1px solid #c9c9c9; min-height: 14px; }
+  #boss .grid { flex: 1; overflow: auto; background: #fff; }
+  #boss table { border-collapse: collapse; table-layout: fixed; }
+  #boss th { position: sticky; background: #ececec; color: #444; font-weight: normal; border: 1px solid #cfcfcf; padding: 2px 4px; }
+  #boss thead th { top: 0; z-index: 1; width: 96px; } #boss tbody th { left: 0; width: 34px; text-align: center; }
+  #boss thead th:first-child { left: 0; z-index: 2; width: 34px; }
+  #boss td { border: 1px solid #e1e1e1; height: 17px; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+  #boss td.h { font-weight: bold; background: #f6f6f6; } #boss td.n { text-align: right; }
+  #boss td.sel { outline: 2px solid #1f6b3a; outline-offset: -2px; }
+  #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
+  #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
+</style>
+  <script type="module" crossorigin src="/assets/index-BA3FwFlJ.js"></script>
+</head>
+<body>
+<div id="loading"><div class="box"><img src="/icons/icon-256.png" alt=""><div class="t">Skyarium – MSP</div><div class="s" id="loadSpot"></div><div id="loadStep">Getting ready</div><div class="bar"><i id="loadBar"></i></div></div></div>
+<div id="labels"></div>
+<div id="left"></div>
+<div id="top"><div id="looking"><span id="lookingAt"></span><button id="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Reset view</button></div></div>
+<button id="follow" style="display:none"></button>
+<div id="controls">
+  <button data-act="out" aria-label="Zoom out">−</button><button data-act="up" aria-label="Look up">▴</button><button data-act="in" aria-label="Zoom in">+</button>
+  <button data-act="left" aria-label="Turn left">◂</button><button data-act="home" aria-label="Face the field">⌂</button><button data-act="right" aria-label="Turn right">▸</button>
+  <button class="gap"></button><button data-act="down" aria-label="Look down">▾</button><button class="gap"></button>
+</div>
+<div id="hud"><button id="spotPill" aria-label="Spot, pick another" aria-expanded="false" aria-controls="spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="spotLabel"></span></button><button id="timePill" aria-label="Time of day, open settings"><i></i><span id="pillLabel">Live</span></button><span id="status"></span><span id="settle" role="status" aria-live="polite"></span></div>
+<button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<button id="summonBtn" aria-label="Summon: bring a few made-up planes to MSP for a few minutes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/></svg>Summon</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="settings" role="dialog" aria-label="Settings" hidden>
+  <div class="row time"><div class="top"><span>Time <span id="clockLabel"></span></span><button id="live">Live</button></div><input id="clock" type="range" min="0" max="1439" step="1" aria-label="Time of day at MSP"><small>The light only. The planes stay live.</small></div>
+  <div class="row"><span>Weather</span><div class="seg" id="weather"><button data-wx="live" aria-pressed="true">Live</button><button data-wx="clear" aria-pressed="false">Clear</button></div></div>
+  <div class="row"><span>View</span><div class="seg" id="view"><button data-eye="ground" aria-pressed="true">Ground</button><button data-eye="up" aria-pressed="false">Step up</button></div></div>
+  <div class="row"><span>Invert up and down<br><small style="opacity:.6;font-size:11px">Up tips the view down, like a stick</small></span><button class="switch" id="invertBtn" role="switch" aria-checked="false" aria-label="Invert up and down"></button></div>
+  <div class="row"><span>Quality</span><div class="seg" id="quality"><button data-q="auto">Auto</button><button data-q="high">High</button><button data-q="medium">Med</button><button data-q="low">Low</button></div></div>
+  <div class="row"><span>Labels</span><button class="switch" id="labelsBtn" role="switch" aria-checked="true" aria-label="Labels"></button></div>
+  <div class="row"><span>Ghost flights<br><small style="opacity:.6;font-size:11px">Old airlines fly their real night flights again. Each one is labeled Ghost.</small></span><button class="switch" id="ghostsBtn" role="switch" aria-checked="false" aria-label="Ghost flights"></button></div>
+  <div class="row touch-only"><span>Move the phone to look<br><small id="gyroNote" style="opacity:.6;font-size:11px">Turn and tilt it like a window onto the field</small></span><button class="switch" id="gyroBtn" role="switch" aria-checked="false" aria-label="Move the phone to look"></button></div>
+  <div class="row"><span>Sound</span><button class="switch" id="soundBtn" role="switch" aria-checked="false" aria-label="Sound"></button></div>
+  <details class="row keys"><summary>Keys and mouse</summary><dl>
+    <dt>Drag</dt><dd>Look around</dd>
+    <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Turn and tilt</dd>
+    <dt>Scroll, pinch or <kbd>+</kbd><kbd>−</kbd></dt><dd>Zoom</dd>
+    <dt>Click a plane</dt><dd>Follow it</dd>
+    <dt>Click a compass blip</dt><dd>Turn to that plane</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Stop following</dd>
+    <dt><kbd>B</kbd></dt><dd>Hide behind a spreadsheet</dd>
+  </dl></details>
+  <div class="row"><small style="opacity:.6;font-size:11px">Flights from <a href="https://adsb.fi" target="_blank" rel="noopener" style="color:inherit">adsb.fi</a> · Roads © OpenStreetMap contributors<br><a href="/about.html#about" style="color:inherit">About</a> · <a href="/about.html#credits" style="color:inherit">Credits</a> · <a href="/about.html#terms" style="color:inherit">Terms</a></small></div>
+</div>
+<div id="spots" role="dialog" aria-label="Spots at MSP" hidden><div class="head">Spots at MSP</div></div>
+<div id="hint">Drag to look around · pinch to zoom · tap a plane</div>
+</body>
+</html>
