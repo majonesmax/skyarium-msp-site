@@ -25,6 +25,9 @@
   .leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
   .leaders line { stroke: rgba(255,255,255,0.4); stroke-width: 1; }
   .tag small { display: block; font-weight: 400; opacity: .8; }
+  /* The followed plane behind a building from here (src/occlude.ts): said under its name, its line dashed. */
+  .tag .hid { display: block; font-style: normal; font-weight: 400; font-size: 11px; color: #ffd98a; margin-top: 2px; }
+  .leaders line.hid { stroke-dasharray: 3 3; }
   /* A ghost flight's label (the app's GhostTag, D297): always on dark glass with a dashed pale-blue edge, GHOST first in
      the app's ghost blue. The plane itself is drawn solid in its old paint (the owner): the label and card tell it apart. */
   .tag.ghost { background: rgba(18,26,48,0.6); text-shadow: none; padding: 4px 10px; border-radius: 12px; border: 1px dashed rgba(150,199,255,0.6); color: #d9edff; }
@@ -246,7 +249,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-C7uyHZ8P.js"></script>
+  <script type="module" crossorigin src="/assets/index-Y_xmBlgR.js"></script>
 </head>
 <body>
 <div id="loading"><div class="box"><img src="/icons/icon-256.png" alt=""><div class="t">Skyarium – MSP</div><div class="s" id="loadSpot"></div><div id="loadStep">Getting ready</div><div class="bar"><i id="loadBar"></i></div></div></div>
