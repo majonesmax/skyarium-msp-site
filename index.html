@@ -86,6 +86,8 @@
   #settings[hidden] { display: block; opacity: 0; transform: scale(.96); pointer-events: none; }
   #settings .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; font: 500 14px -apple-system, system-ui, sans-serif; }
   #settings .row + .row { border-top: 1px solid rgba(255,255,255,0.08); }
+  #settings .row.group { padding: 14px 0 2px; border-top-color: rgba(255,255,255,0.2); }
+  #settings .row.group small { font: 600 11px -apple-system, system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; opacity: .55; }
   #settings .row.time { display: grid; justify-content: stretch; gap: 8px; }
   #settings .time .top { display: flex; align-items: center; justify-content: space-between; }
   #settings .time input { width: 100%; accent-color: #9db3cc; }
@@ -267,7 +269,7 @@
 </head>
 <body>
 <div id="loading"><div class="box"><img src="/icons/icon-256.png" alt=""><div class="t">Skyarium – MSP</div><div class="s" id="loadSpot"></div><div id="intro">
-  <p class="lead">This is MSP airport drawn in 3D. Plane locations come from public ADS-B sources.</p>
+  <p class="lead">This is an interactive, live 3D view of MSP. Plane locations come from public ADS-B sources.</p>
   <h2>Two places to watch from</h2>
   <p>You can watch from the Cargo Road viewing area or from the old Blue Concourse observation deck in Terminal 1. Tap the place name in the bottom left corner to switch between them.</p>
   <p class="at-cargo-road">You're at Cargo Road now. The fence there blocks some of the view. Tap the gear in the bottom right corner and pick Step up to see over it.</p>
@@ -275,7 +277,7 @@
   <h2>Summon</h2>
   <p>The Summon button brings two made-up planes to MSP. One lands and one takes off. They're labeled so you can tell them from the real flights and only you can see them. Try it when the field is quiet.</p>
   <h2>Looking around</h2>
-  <p>Drag to look around and pinch or scroll to zoom. Tap a plane to follow it. It looks its best at dusk and after dark.</p>
+  <p>Drag to look around and pinch or scroll to zoom. Tap a plane to follow it and see its airline, type and route. Tap the time in the bottom left corner to see the field at dusk or after dark.</p>
   <p class="wip">This is a work in progress. Some things will look a little off.</p>
 </div><div id="loadStep">Getting ready</div><div class="bar"><i id="loadBar"></i></div><button id="enter">Enter</button></div></div>
 <div id="labels"></div>
@@ -295,12 +297,13 @@
   <div class="row time"><div class="top"><span>Time <span id="clockLabel"></span></span><button id="live">Live</button></div><input id="clock" type="range" min="0" max="1439" step="1" aria-label="Time of day at MSP"><small>The light only. The planes stay live.</small></div>
   <div class="row"><span>Weather</span><div class="seg" id="weather"><button data-wx="live" aria-pressed="true">Live</button><button data-wx="clear" aria-pressed="false">Clear</button></div></div>
   <div class="row"><span>View</span><div class="seg" id="view"><button data-eye="ground" aria-pressed="true">Ground</button><button data-eye="up" aria-pressed="false">Step up</button></div></div>
-  <div class="row"><span>Invert up and down<br><small style="opacity:.6;font-size:11px">Up tips the view down, like a stick</small></span><button class="switch" id="invertBtn" role="switch" aria-checked="false" aria-label="Invert up and down"></button></div>
-  <div class="row"><span>Quality</span><div class="seg" id="quality"><button data-q="auto">Auto</button><button data-q="high">High</button><button data-q="medium">Med</button><button data-q="low">Low</button></div></div>
-  <div class="row"><span>Labels</span><button class="switch" id="labelsBtn" role="switch" aria-checked="true" aria-label="Labels"></button></div>
   <div class="row"><span>Ghost flights<br><small style="opacity:.6;font-size:11px">Old airlines fly their real night flights again. Each one is labeled Ghost.</small></span><button class="switch" id="ghostsBtn" role="switch" aria-checked="false" aria-label="Ghost flights"></button></div>
-  <div class="row touch-only"><span>Move the phone to look<br><small id="gyroNote" style="opacity:.6;font-size:11px">Turn and tilt it like a window onto the field</small></span><button class="switch" id="gyroBtn" role="switch" aria-checked="false" aria-label="Move the phone to look"></button></div>
+  <div class="row"><span>Labels</span><button class="switch" id="labelsBtn" role="switch" aria-checked="true" aria-label="Labels"></button></div>
   <div class="row"><span>Sound</span><button class="switch" id="soundBtn" role="switch" aria-checked="false" aria-label="Sound"></button></div>
+  <div class="row group"><small>Display and controls</small></div>
+  <div class="row"><span>Quality</span><div class="seg" id="quality"><button data-q="auto">Auto</button><button data-q="high">High</button><button data-q="medium">Med</button><button data-q="low">Low</button></div></div>
+  <div class="row"><span>Invert up and down<br><small style="opacity:.6;font-size:11px">Up tips the view down, like a stick</small></span><button class="switch" id="invertBtn" role="switch" aria-checked="false" aria-label="Invert up and down"></button></div>
+  <div class="row touch-only"><span>Move the phone to look<br><small id="gyroNote" style="opacity:.6;font-size:11px">Turn and tilt it like a window onto the field</small></span><button class="switch" id="gyroBtn" role="switch" aria-checked="false" aria-label="Move the phone to look"></button></div>
   <details class="row keys"><summary>Keys and mouse</summary><dl>
     <dt>Drag</dt><dd>Look around</dd>
     <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Turn and tilt</dd>
