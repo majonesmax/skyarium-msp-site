@@ -3848,6 +3848,7 @@ vW = (modelMatrix * instanceMatrix * vec4(transformed,1.0)).xyz;
 #endif
 vNw = normalize(mat3(modelMatrix) * objectNormal);`+(i==="paint"?`
 vAcross = across;`:"")),r.fragmentShader=r.fragmentShader.replace("#include <common>",`#include <common>
+#define PLOWED 0.9
 varying vec3 vW; varying vec3 vNw; uniform float slabAngle; uniform float night; uniform float snow; uniform float wet;${i==="paint"?" varying vec2 vAcross;":""}
 ${IM}`).replace("#include <color_fragment>",`#include <color_fragment>
 ${DM(i)}`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
@@ -3869,10 +3870,12 @@ ${i==="building"?NM:""}`)},s.customProgramCacheKey=()=>i+(t.polygonOffset?"o":""
       float slabTone = mix(h21(floor(cell))*0.08, 0.04, clamp(fw*4.0, 0.0, 1.0));
       float stain = fbm(vW.xz*0.08);
       diffuseColor.rgb *= (0.93 + slabTone) * (0.86 + 0.22*stain) * (1.0 - 0.35*joint);
-      diffuseColor.rgb *= 1.0 - 0.3*wet;   // wet: darker`;case"asphalt":return`
+      // Wet, or plowed with snow about: damp with melt and de-icer, darker against the white beside it (the owner,
+      // 2026-12-14: the runways were lost in the snow).
+      diffuseColor.rgb *= 1.0 - 0.3*max(wet, PLOWED*smoothstep(0.0, 0.5, snow));`;case"asphalt":return`
       float fa = aaFine(3.0);
       diffuseColor.rgb *= 0.85 + 0.25*fbm(vW.xz*0.15) + 0.08*(fa > 0.0 ? mix(0.5, vnoise(vW.xz*3.0), fa) : 0.5);
-      diffuseColor.rgb *= 1.0 - 0.35*wet;   // wet: darker`;case"rubber":return`
+      diffuseColor.rgb *= 1.0 - 0.35*max(wet, PLOWED*smoothstep(0.0, 0.5, snow));   // wet, or plowed: darker`;case"rubber":return`
       diffuseColor.a *= smoothstep(0.25, 0.75, fbm(vW.xz*vec2(0.04,0.3)));`;case"paint":return`
       float fp = aaFine(0.7);
       diffuseColor.rgb *= 0.82 + 0.25*(fp > 0.0 ? mix(0.5, fbm(vW.xz*0.7), fp) : 0.5);
