@@ -173,6 +173,9 @@
     .field .head i { display: block; }
     .field:not(.open) > div { max-height: 34px; overflow: hidden; padding-bottom: 4px; }
     .field:not(.open) .sub { display: none; }
+    /* A Summon's lines (or something about to happen) take the one line from a quiet spell's words: shown first, its
+       34 px hid them on a quiet night (the owner, 2026-12-18). Opened, the words are back atop; the feed in trouble stays. */
+    .field.lively:not(.open) .status:not(.trouble) { display: none; }
     .field.open .head i { transform: rotate(180deg); }
     .field.compact { display: none; }
   }
@@ -283,7 +286,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-CPARadpI.js"></script>
+  <script type="module" crossorigin src="/assets/index-BxtGhI0Y.js"></script>
 </head>
 <body>
 <script>
