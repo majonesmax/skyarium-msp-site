@@ -51,6 +51,8 @@
   .tag .sm { font-style: normal; font-size: 10px; letter-spacing: .8px; color: #bd9eff; margin-right: 3px; }
   #hud { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); color: #fff; text-shadow: 0 1px 3px #000a; display: grid; justify-items: start; gap: 6px; }
   #status { opacity: .6; font-size: 12px; }
+  #newRelease { font: inherit; font-size: 12px; color: inherit; background: none; border: 0; padding: 0 0 0 8px; text-decoration: underline; cursor: pointer; opacity: .85; }
+  #newRelease[hidden] { display: none; }
   /* While the page settles after loading (settle.ts): a quiet line over the pills, faded in after a second, out when done. */
   #settle { position: absolute; left: 0; bottom: calc(100% + 6px); white-space: nowrap; font-size: 12px; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
   #settle.show { opacity: .75; }
@@ -287,7 +289,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-BFw7fXRq.js"></script>
+  <script type="module" crossorigin src="/assets/index-C9Kwx40m.js"></script>
 </head>
 <body>
 <script>
@@ -323,7 +325,7 @@
   <button data-act="left" aria-label="Turn left">◂</button><button data-act="home" aria-label="Face the field">⌂</button><button data-act="right" aria-label="Turn right">▸</button>
   <button class="gap"></button><button data-act="down" aria-label="Look down">▾</button><button class="gap"></button>
 </div>
-<div id="hud"><button id="spotPill" aria-label="Spot, pick another" aria-expanded="false" aria-controls="spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="spotLabel"></span></button><button id="timePill" aria-label="Time of day, open settings"><i></i><span id="pillLabel">Live</span></button><span id="status"></span><span id="settle" role="status" aria-live="polite"></span></div>
+<div id="hud"><button id="spotPill" aria-label="Spot, pick another" aria-expanded="false" aria-controls="spots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="spotLabel"></span></button><button id="timePill" aria-label="Time of day, open settings"><i></i><span id="pillLabel">Live</span></button><span id="status"></span><button id="newRelease" hidden>A new version is ready. Reload</button><span id="settle" role="status" aria-live="polite"></span></div>
 <button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button id="summonBtn" aria-label="Summon: bring a few made-up planes to MSP for a few minutes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" opacity=".7"/></svg>Summon</button>
 <div id="toast" role="status" aria-live="polite"></div>
