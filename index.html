@@ -184,6 +184,13 @@
   /* Phones: one line until tapped open; under a picked plane's card, hidden. */
   .card .grab { display: none; }
   .field .head .more, .card .who .more { display: none; margin-left: auto; font: 11px -apple-system, system-ui, sans-serif; font-style: normal; color: #9fd0ff; opacity: .85; }
+  /* The board's search (src/fieldlog.ts): under its head; not on the compact board under a card. */
+  .field .find { padding: 0 10px 6px; flex: none; }
+  .field .find input { width: 100%; box-sizing: border-box; border: 0; border-radius: 9px; padding: 6px 10px; background: rgba(214,226,240,0.1); color: #fff; font: 13px -apple-system, system-ui, sans-serif; outline: none; }
+  .field .find input::placeholder { color: #8fa3bb; }
+  .field .find input:focus { background: rgba(214,226,240,0.16); box-shadow: 0 0 0 1px rgba(159,208,255,0.5); }
+  .field.compact .find { display: none; }
+  .field .row.far { cursor: default; }
   .field.compact .head { cursor: pointer; }
   .field.compact .head .more, .card.mini .who .more { display: inline; }
   .field.compact .head:hover .more, .card.mini:hover .who .more { opacity: 1; text-decoration: underline; }
@@ -200,6 +207,7 @@
     .field .head i { display: block; }
     .field:not(.open) > div { max-height: 34px; overflow: hidden; padding-bottom: 4px; }
     .field:not(.open) .sub { display: none; }
+    .field:not(.open) > .find { display: none; }
     /* A Summon's lines (or something about to happen) take the one line from a quiet spell's words: shown first, its
        34 px hid them on a quiet night (the owner, 2026-12-18). Opened, the words are back atop; the feed in trouble stays. */
     .field.lively:not(.open) .status:not(.trouble) { display: none; }
@@ -360,7 +368,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-E6Bihniu.js"></script>
+  <script type="module" crossorigin src="/assets/index-B2Mz0Uwp.js"></script>
 </head>
 <body>
 <script>
