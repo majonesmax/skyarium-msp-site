@@ -368,7 +368,7 @@
   .procov .howto i { font-style: normal; color: #fff; }
   .procov .strip li [title] { cursor: help; }
   .procov .about { line-height: 1.45; color: #dbe5f1; margin: 8px 0 10px; }
-  .procov .live { line-height: 1.45; color: #ffd479; margin: 0 0 12px; min-height: 1em; }
+  .procov .live:not(li) { line-height: 1.45; color: #ffd479; margin: 0 0 12px; min-height: 1em; }
   .procov .strip { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid rgba(159,208,255,0.35); }
   .procov .strip li { position: relative; padding: 5px 0 5px 4px; }
   .procov .strip li::before { content: ''; position: absolute; left: -20px; top: 10px; width: 8px; height: 8px; transform: rotate(45deg); background: #e3edf8; }
@@ -392,14 +392,18 @@
   .procov .fine { color: #7d8ea4; font-size: 12px; line-height: 1.4; margin-top: 14px; }
   /* The big board (src/bigboard.ts): Arrivals and Departures side by side, one at a time on a phone. */
   .bigov .pv { width: min(1280px, calc(100vw - 48px)); height: calc(100vh - 48px); }
-  .bigov .tabs { display: none; gap: 6px; margin-top: 10px; }
+  .bigov .tabs { display: flex; gap: 6px; margin-top: 10px; }
   .bigov .tabs button { border: 0; border-radius: 14px; padding: 5px 14px; background: rgba(214,226,240,0.1); color: #c9d6e5; font: 600 13px -apple-system, system-ui, sans-serif; cursor: pointer; }
+  .bigov .tabs button i { font-style: normal; font-weight: 500; opacity: .6; margin-left: 3px; }
   .bigov .tabs button.on { background: #e3edf8; color: rgb(22,30,46); }
-  .bigov .cols { flex: 1; min-height: 0; display: flex; gap: 0; border-top: 1px solid rgba(214,226,240,0.1); }
-  .bigov .cols section { flex: 1 1 50%; min-width: 0; display: flex; flex-direction: column; }
-  .bigov .cols section + section { border-left: 1px solid rgba(214,226,240,0.1); }
-  .bigov h3 { margin: 12px 18px 6px; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: #9fd0ff; }
-  .bigov .th, .bigov li { display: grid; grid-template-columns: 76px 1.1fr 1.3fr 44px 1.5fr; gap: 10px; align-items: baseline; }
+  .bigov .list { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid rgba(214,226,240,0.1); }
+  /* A group's heading: where the flights under it are, and how many. */
+  .bigov li.grp { display: block; position: sticky; top: 0; z-index: 1; padding: 14px 18px 6px; background: rgb(22,30,46); color: #9fd0ff; font-size: 12px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; border-bottom: 1px solid rgba(214,226,240,0.1); }
+  .bigov li.grp i { font-style: normal; color: #7d8ea4; font-weight: 500; margin-left: 4px; }
+  .bigov li.grp.over { color: #7d8ea4; }
+  .bigov li .ot { color: #9fb2c9; font-size: 13px; white-space: nowrap; }
+  .bigov li .ct small i { display: none; font-style: normal; }   /* the other end's time, beside its code on a phone */
+  .bigov .th, .bigov li { display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.2fr) 120px 56px minmax(0, 2fr); gap: 10px; align-items: baseline; }
   .bigov .th { padding: 0 18px 6px; color: #7d8ea4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid rgba(214,226,240,0.1); }
   .bigov ol { list-style: none; margin: 0; padding: 0 0 12px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; flex: 1; }
   .bigov ol::-webkit-scrollbar { display: none; }
@@ -418,13 +422,13 @@
   .bigov li.none { display: block; color: #7d8ea4; }
   .bigov .fine { margin: 0; padding: 8px 18px 12px; border-top: 1px solid rgba(214,226,240,0.1); }
   @media (max-width: 760px) {
-    .bigov .tabs { display: flex; }
-    .bigov h3 { display: none; }
-    .bigov .cols[data-tab="arr"] section[data-kind="dep"], .bigov .cols[data-tab="dep"] section[data-kind="arr"] { display: none; }
-    .bigov .cols section + section { border-left: 0; }
     .bigov .th, .bigov li { grid-template-columns: 72px 1fr 1fr 34px; gap: 8px; padding-left: 14px; padding-right: 14px; }
+    .bigov li.grp { padding-left: 14px; }
     .bigov li .tm b { white-space: nowrap; font-size: 13px; }
-    .bigov .th span:nth-child(5) { display: none; }
+    /* Its time at the other end under the place, not a column of its own. */
+    .bigov .th span:nth-child(4), .bigov .th span:nth-child(6) { display: none; }
+    .bigov li .ot { display: none; }
+    .bigov li .ct small i { display: inline; }
     .bigov li .st { grid-column: 2 / -1; font-size: 12px; margin-top: -4px; }
   }
   @media (max-width: 600px) {
@@ -521,7 +525,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-DZXPC06H.js"></script>
+  <script type="module" crossorigin src="/assets/index-CmUN7xy5.js"></script>
 </head>
 <body>
 <script>
