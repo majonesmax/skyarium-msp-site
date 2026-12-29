@@ -240,6 +240,23 @@
   }
   .card .art { background: linear-gradient(#e9eef4, #cfdae6); padding: 14px 12px 8px; }
   .card .art img { display: block; width: 100%; height: auto; }
+  /* The real plane's photo, the picture's second slide (src/card.ts askPhoto): its credit on it, two dots to switch. */
+  /* One shape for both slides (owner, 2026-12-29: it shrank to fit each plane and would jump when switched): the
+     drawing centred in it, the photo filling it. */
+  .card .art:has(.dots) { cursor: pointer; }
+  .card .art { position: relative; aspect-ratio: 2 / 1; display: grid; place-items: center; box-sizing: border-box; overflow: hidden; }
+  .card .art > img { max-height: 100%; object-fit: contain; }
+  .card .art .photo { display: none; }
+  .card .art.real { background: #0e1420; }
+  .card .art.real > img { display: none; }
+  .card .art.real .photo { display: block; }
+  .card .art .photo { position: absolute; inset: 0; }
+  .card .art .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .card .art .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 64px 6px 10px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.6)); color: rgba(255,255,255,0.85); font-size: 10.5px; text-decoration: none; text-align: left; }
+  .card .art .dots { position: absolute; right: 8px; bottom: 6px; display: flex; gap: 2px; padding: 0 3px; border-radius: 9px; background: rgba(18,26,43,0.35); }
+  .card .art .dots button { width: 18px; height: 16px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .card .art .dots button::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+  .card .art .dots button.on::before { background: #fff; }
   .card .body { padding: 12px 16px 14px; display: grid; gap: 5px; }
   .card .top { position: relative; }
   .card .hd { padding: 12px 16px 0; display: grid; gap: 5px; }
@@ -411,7 +428,7 @@
   .card .summonscheme { font-size: 14px; font-weight: 600; color: #bd9eff; }
   .card .summonplan { font-size: 14px; font-weight: 600; color: #bd9eff; font-variant-numeric: tabular-nums; }
   .card .summonline { font-size: 12px; opacity: .7; margin-top: 4px; }
-  .card .x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 14px; background: rgba(18,26,43,0.55); color: #fff; font-size: 13px; }
+  .card .x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 14px; background: rgba(18,26,43,0.55); color: #fff; font-size: 13px; z-index: 4; }
   /* The cover while it all starts (the stage, the sky, the feed, each plane's model): no stutter on show. */
   #loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #1a2336, #0b1020 70%); color: #fff; transition: opacity .7s ease; }
   #loading.done { opacity: 0; pointer-events: none; }
@@ -488,7 +505,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-DJew4CNA.js"></script>
+  <script type="module" crossorigin src="/assets/index-CUo5AKfZ.js"></script>
 </head>
 <body>
 <script>
