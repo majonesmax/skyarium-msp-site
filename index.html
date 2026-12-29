@@ -268,14 +268,30 @@
   .card .livery { color: #c9d8ea; font-style: italic; font-size: 12px; }
   .card .route { font-size: 15px; min-height: 1em; }
   .card .route small { opacity: .6; font-size: 11px; }
-  .card .doing { font-size: 13px; color: #dbe6f2; }
+  .card .doing { font-size: 13.5px; color: #fff; font-weight: 600; }
+  .card .doing small { font-weight: 400; color: #9fb4cc; }
+  /* Its ends as a board has them, the codes big (owner, 2026-12-29: "a bit like reading a paragraph"). */
+  .card .route .ends { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin: 2px 0 2px; }
+  .card .route .ends b { display: block; font-size: 24px; font-weight: 700; letter-spacing: .5px; color: #fff; line-height: 1.05; }
+  .card .route .ends b.long { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+  .card .route .ends span { display: block; font-size: 11.5px; color: #9fb4cc; margin-top: 2px; }
+  .card .route .ends .to { text-align: right; }
+  .card .route .ends > i { font-style: normal; color: #6f829b; font-size: 18px; padding: 0 8px 14px; opacity: 1; }
   .card .doing small { opacity: .65; font-size: 11px; }
   .card .timing .s small { opacity: .6; font-size: 10px; letter-spacing: .02em; }
-  .card .place { font-size: 12px; color: #9fb4cc; margin-top: 1px; }
+  .card .place { font-size: 12.5px; color: #dbe6f2; }
   .field .row .pl { opacity: .7; }
   .field .row .er { color: #9fd0ff; font-size: 12px; white-space: nowrap; }   /* followed on by SWIM: opens its en route card */
   /* Its timing by SWIM: late in amber, as the label's dot. */
-  .card .live { display: grid; gap: 3px; }
+  /* What it's doing, where and its numbers, each under a small label to find at a glance (owner, 2026-12-29). */
+  .card .live { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+  .card .live > .k { color: #7f93ab; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+  .card .live > .k:has(+ [hidden]), .card .live > .k:has(+ :empty), .card.mini .live > .k { display: none; }
+  .card .live > canvas { grid-column: 1 / -1; }
+  .card .live > .k { grid-column: 1; }
+  .card .live > div { grid-column: 2; }
+  .card .live > div:empty { display: none; }
+  .card .live .now { font-size: 12.5px; }
   .card .timing { font-size: 12px; color: #c9d8ea; display: grid; gap: 6px; margin-top: 4px; padding-top: 9px; border-top: 1px solid rgba(214,226,240,0.14); }
   .card .timing[hidden] { display: none; }
   .card .timing .nx { display: grid; gap: 1px; font-size: 13px; color: #dbe6f2; }
@@ -505,7 +521,7 @@
   #boss .tabs { display: flex; gap: 2px; padding: 0 8px; background: #e9e9e9; border-top: 1px solid #c8c8c8; }
   #boss .tabs span { padding: 3px 14px; color: #444; } #boss .tabs .on { background: #fff; border: 1px solid #c8c8c8; border-top: none; font-weight: bold; }
 </style>
-  <script type="module" crossorigin src="/assets/index-CUo5AKfZ.js"></script>
+  <script type="module" crossorigin src="/assets/index-DZXPC06H.js"></script>
 </head>
 <body>
 <script>
